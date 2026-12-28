@@ -4,7 +4,7 @@ caffeinate -dims -w $$ 2>/dev/null &
 LC_ALL=en_US.UTF-8
 B=""; N=""; D=""; GR=""; YE=""; RE=""; PI=""; CN=""
 if [ -t 1 ]; then e=$(printf '\033['); B="${e}1m"; N="${e}0m"; D="${e}90m"; GR="${e}32m"; YE="${e}33m"; RE="${e}31m"; PI="${e}35m"; CN="${e}36m"; fi
-BAD=0; WRN=0; UNK=0; USED=0; MAN=0; IC=0; LG=0; LW=""; WHY=""; OP=""; HC=""; TK=""; DT=""; n0=0; n1=0; n2=0; n3=0; n4=0
+BAD=0; WRN=0; UNK=0; USED=0; MAN=0; IC=0; DEP=1; LG=0; LW=""; WHY=""; OP=""; HC=""; TK=""; DT=""; n0=0; n1=0; n2=0; n3=0; n4=0
 rep(){ local o="" j=0; while [ $j -lt $2 ]; do o="$o$1"; j=$((j+1)); done; echo "$o"; }
 # br: шкала из 10 делений
 br(){ local x=$((($1+5)/10)); [ $x -gt 10 ] && x=10; [ $x -lt 1 ] && [ $1 -gt 0 ] && x=1; echo "[$(rep ■ $x)$(rep · $((10-x)))]"; }
@@ -27,8 +27,6 @@ ym(){ echo "$(($1/8766)) г $(($1%8766/731)) мес"; }
 bot(){ [ -n "$OP" ] && echo "  ${D}└$(rep ─ 74)┘${N}"; OP=""; }
 h(){ bot; HC="$3"; echo; echo "  ${D}┌───${N} $1 ${B}$3$2${N} ${D}$(rep ─ $((66-${#2})))┐${N}"; OP=1; }
 note(){ echo "  ${D}├─${N} $1"; }
-# big: крупное слово итога
-big(){ local x; echo; while IFS= read -r x; do echo "     $2$x$N"; done <<< "$1"; echo; }
 v(){ echo "$HW" | awk -F': *' -v k="$1" 'index($0,k){print $2;exit}'; }
 # w: что идёт сейчас и сколько секунд примерно займёт
 w(){ if [ -t 1 ]; then ( k=0; while :; do p=$((k*100/$2)); [ $p -gt 95 ] && p=95; printf '\r\033[K\033[?7l  ⏳ %s%s%s %s\033[?7h' "$GR" "$(br $p)" "$N" "$1"; sleep 1; k=$((k+1)); done ) & TK=$!; else echo "  ⏳ $1"; fi; }
@@ -159,8 +157,36 @@ else r 0 "Оперативная память" "три прохода, ошиб�
 
 w "Графика: 45 секунд, смотрите в браузер, не сворачивайте" 48
 : > "$T/g"; cat > "$T/p" <<'HTML'
-<!doctype html><meta charset=utf-8><title>Проверка MacBook</title><style>*{box-sizing:border-box}button{font:600 17px ui-monospace,Menlo,monospace;padding:12px 18px;margin:6px;border:1px solid #3a4a3f;border-radius:10px;background:#17201a;color:#d8f5df;cursor:pointer}button:hover{border-color:#6fdc8c}button:disabled{opacity:.35;cursor:default}#s{max-width:900px;margin:24px auto;line-height:1.5;font-size:18px}#s:not(:empty){border:1px solid #3a4a3f;border-radius:16px;padding:20px 28px;background:#121713}h1{color:#6fdc8c;font-size:30px;margin:6px 0}hr{border:0;border-top:1px solid #2a352d;margin:20px 0}#g{height:6px;max-width:900px;margin:16px auto;border-radius:3px;background:#223}#g i{display:block;height:6px;border-radius:3px;background:#6fdc8c;width:0;transition:width .3s}.k{display:inline-block;min-width:36px;padding:8px 6px;margin:3px;border-radius:7px;border:1px solid #5a3550;background:#2a1a26;color:#f5a9d6;font-size:14px}.y{background:#1d4a2b;border-color:#6fdc8c;color:#fff}#o{position:fixed;inset:0;display:none;cursor:none;z-index:9}#o span{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);padding:12px 20px;border-radius:12px;background:#000c;color:#fff;white-space:nowrap;transition:opacity .6s}</style><body style="margin:0;padding:12px;background:#0b0e0c;color:#e6efe8;font:20px ui-monospace,Menlo,monospace;text-align:center"><p id=m>Тест графики, 45 секунд. Не должно быть полос и квадратов.</p><div id=g><i id=j></i></div><div id=s></div><canvas id=c width=1280 height=800 style="width:80vw"></canvas><script>
-const M=document.getElementById('m'),X=document.getElementById('c'),g=X.getContext('webgl',{preserveDrawingBuffer:true}),out=q=>fetch('/r?'+q).catch(()=>{});
+<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Проверка MacBook</title><style>
+:root{color-scheme:dark;--base:#000;--tile:#151517;--surface:#232327;--s2:#2c2c31;--sep:rgba(255,255,255,.06);--ink:#f3f3f3;--dim:#9a9a9a;--faint:#616161;--cta:#f3f3f3;--ctaink:#111;--raised:#121214;--well:#0c0c0d;--ok:#33c37e;--bad:#ff4d4f;--ava:linear-gradient(180deg,#1c1c1c,#4a4a4a);--spot:radial-gradient(closest-side,rgba(255,255,255,.11),rgba(255,255,255,.03) 60%,transparent)}
+@media(prefers-color-scheme:light){:root{color-scheme:light;--base:#f2f2f7;--tile:#fff;--surface:#ebebf0;--s2:#e0e0e6;--sep:rgba(0,0,0,.06);--ink:#0b0b0c;--dim:#6c6c70;--faint:#a1a1a6;--cta:#111113;--ctaink:#fff;--raised:#fff;--well:#f0f0f3;--ok:#1d9e5f;--bad:#e5383b;--ava:linear-gradient(180deg,#fff,#dcdce1);--spot:radial-gradient(closest-side,rgba(0,0,0,.06),rgba(0,0,0,.02) 60%,transparent)}}
+*{box-sizing:border-box;margin:0;scrollbar-width:none}*::-webkit-scrollbar{display:none}
+body{background:var(--base);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",sans-serif;-webkit-font-smoothing:antialiased;user-select:none;min-height:100vh;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;border:0;cursor:pointer;transition:transform .15s,opacity .15s}button:active{transform:scale(.98)}button:disabled{opacity:.5;cursor:default;transform:none}button:focus-visible{outline:2px solid var(--dim);outline-offset:3px}
+header{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;padding:12px 16px;width:100%;max-width:760px;margin:auto;margin-bottom:0;margin-top:0;background:var(--base)}
+header b{flex:1;text-align:center;font-size:16px;font-weight:600}header i{width:44px}.rb{width:44px;height:44px;border-radius:50%;background:var(--raised);display:grid;place-items:center}
+main{flex:1;width:100%;max-width:600px;margin:0 auto;padding:4px 16px 20px}main.wide{max-width:760px}
+.up{animation:up .28s cubic-bezier(.22,1,.36,1) both}@keyframes up{from{opacity:0;transform:translateY(6px)}}
+.nav{display:flex;justify-content:space-between;max-width:568px;margin:0 auto 18px}.nav div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--dim)}
+.nav span{position:relative;width:60px;height:60px;border-radius:50%;background:var(--tile);display:grid;place-items:center;font-size:27px;transition:background .2s}.nav .on{color:var(--ink)}.nav .on span{background:var(--s2)}
+.nav em{position:absolute;right:-1px;bottom:-1px;width:21px;height:21px;border-radius:50%;border:2px solid var(--base);background:var(--cta);color:var(--ctaink);font:700 11px/17px -apple-system;text-align:center}.nav .b em{background:var(--bad);color:#fff}.nav .z em{background:var(--s2);color:var(--dim)}
+.hero{text-align:center;padding:2px 4px 18px}.ava{width:96px;height:96px;border-radius:50%;background:var(--ava);display:grid;place-items:center;margin:0 auto 12px;font-size:50px}
+h1{font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-.035em}.hero p{color:var(--dim);margin-top:6px}
+.tile{background:var(--tile);border-radius:22px;padding:16px}.tile+.tile,.lab+.tile{margin-top:10px}.lab:empty{display:none}.lab{font-size:13px;color:var(--dim);margin:18px 7px 0}
+.row{display:flex;align-items:center;gap:14px;min-height:44px;padding:6px 0;font-size:15px}.row+.row{border-top:1px solid var(--sep)}.row u{text-decoration:none;flex:none;width:40px;height:40px;display:grid;place-items:center;background:var(--spot);font-size:21px}.row b{flex:1;font-weight:600}.row s{text-decoration:none;color:var(--dim)}
+.act{display:flex;gap:10px;flex-wrap:wrap}.act button{flex:1;min-width:130px;height:46px;border-radius:16px;background:var(--well);font-weight:600;white-space:nowrap;padding:0 14px}
+footer{position:sticky;bottom:0;width:100%;max-width:600px;margin:0 auto;padding:12px 16px 16px;background:linear-gradient(transparent,var(--base) 22%);display:flex;gap:8px}
+footer button{height:54px;border-radius:20px;font-size:16px;font-weight:600;padding:0 18px;background:var(--tile);white-space:nowrap}footer .p{flex:1;background:var(--cta);color:var(--ctaink)}
+.bar{height:6px;border-radius:3px;background:var(--surface);overflow:hidden;margin-top:14px}.bar i{display:block;height:100%;width:0;border-radius:3px;background:var(--cta);transition:width .5s linear}
+#c{display:block;width:100%;border-radius:14px}video{display:none;width:100%;border-radius:14px;transform:scaleX(-1)}
+.kb{display:flex;flex-direction:column;gap:6px}.kb div{display:flex;gap:6px}.k{flex:1 1 0;min-width:0;height:44px;border-radius:10px;background:var(--surface);color:var(--dim);display:grid;place-items:center;font-size:14px;font-weight:600;transition:background .12s,color .12s}.k.y{background:var(--cta);color:var(--ctaink)}.k.n{opacity:.35}.kb .v{display:flex;flex-direction:column;gap:2px;flex:1 1 0}.v .k{height:21px;flex:none;font-size:11px;border-radius:7px}
+.pw{text-align:center;padding:14px 0}.pw b{display:block;font-size:22px;font-weight:600}.pw p{color:var(--dim)}
+#o{position:fixed;inset:0;display:none;cursor:none;z-index:9}#o span{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);padding:12px 20px;border-radius:20px;background:#000c;color:#fff;white-space:nowrap;transition:opacity .6s}
+@media(max-width:520px){.nav span{width:44px;height:44px;font-size:20px}.nav div{font-size:10px}.k{height:38px;font-size:12px}footer{flex-wrap:wrap}footer .p{flex:1 0 100%}footer button{flex:1}}
+@media(prefers-reduced-motion:reduce){.up{animation:none}}
+</style><body><header><button class=rb id=bk aria-label=Назад style="visibility:hidden"><svg width=20 height=20 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.4 stroke-linecap=round stroke-linejoin=round><path d="M15 5l-7 7 7 7"/></svg></button><b>Проверка MacBook</b><i></i></header>
+<main id=w><section id=t class=up><div class=hero><div class=ava>🎮</div><h1>Тест графики</h1><p>45 секунд. Не сворачивайте окно. На картинке не должно быть полос и квадратов.</p></div><div class=tile><canvas id=c width=1280 height=800></canvas><div class=bar><i id=tb></i></div></div></section><div id=s></div></main><footer id=ft hidden></footer><script>
+const X=document.getElementById('c'),g=X.getContext('webgl',{preserveDrawingBuffer:true}),out=q=>fetch('/r?'+q).catch(()=>{});
 if(!g){out('0');Z()}else{const S=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);g.attachShader(p,o)},p=g.createProgram();
 S(g.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}');
 S(g.FRAGMENT_SHADER,'precision highp float;uniform float t;void main(){vec2 z=(gl_FragCoord.xy/vec2(1280.,800.)-.5)*3.;float s=0.;for(int i=0;i<160;i++){z=vec2(z.x*z.x-z.y*z.y,2.*z.x*z.y)+vec2(.36*cos(t)-.4,.5*sin(t*.7));z/=1.+.05*dot(z,z);s+=exp(-length(z));}gl_FragColor=vec4(.5+.5*cos(s*.12+vec3(0.,2.,4.)+t),1.);}');
@@ -172,9 +198,11 @@ if(s<5){if(d<50)n=Math.ceil(n*1.3)}else w.push(n/d*1e3);if(++k%8==0){D(1);const 
 if(g.isContextLost()){out('1_1_1');Z();return}
 if(s<45)setTimeout(f,0);else{const j=Math.max(1,w.length>>2);out(e+'_'+A(w.slice(0,j))+'_'+A(w.slice(-j)));
 Z()}})()}
-function Z(){X.style.display='none';let n=0,stop=()=>{};const V=[],s=document.getElementById('s'),
-el=(t,x,f)=>{const e=document.createElement(t);e.innerHTML=x;if(f)e.onclick=f;return e},
-Q=[['Экран','Были пятна, полосы, точки или тёмные углы? Проверяйте на экране самого мака, не на внешнем мониторе.',b=>{
+const TI=setInterval(()=>{document.getElementById('tb').style.width=Math.min(100,performance.now()/450)+'%'},500);
+function Z(){clearInterval(TI);document.getElementById('t').remove();let n=0,stop=()=>{};const V=[],I=x=>document.getElementById(x),s=I('s'),ft=I('ft'),bk=I('bk'),
+el=(t,x,f,c)=>{const e=document.createElement(t);e.innerHTML=x;if(f)e.onclick=f;if(c)e.className=c;return e},
+rows=(b,a)=>a.forEach(x=>b.append(el('div','<u>'+x[0]+'</u><b>'+x[1]+'</b><s>'+(x[2]||'')+'</s>',null,'row'))),
+Q=[['💻','Экран','Экран','Были пятна, полосы, точки или тёмные углы? Смотрите на экране самого мака, не на внешнем мониторе.',b=>{
  const o=el('div',''),t=el('span','← → листать цвета. Пробел или Enter: выйти'),C=['#fff','#f00','#0f0','#00f','#808080','#000'],R=document.documentElement;let i=0,on=false,h;o.id='o';o.append(t);document.body.append(o);
  const full=()=>{if(R.requestFullscreen&&!document.fullscreenElement){const q=R.requestFullscreen();if(q)q.catch(()=>{})}},
  show=()=>{o.style.background=C[i];o.style.display='block'},
@@ -183,22 +211,37 @@ Q=[['Экран','Были пятна, полосы, точки или тёмн�
  close=()=>{on=false;o.style.display='none';if(document.fullscreenElement)document.exitFullscreen()},
  f=e=>{if(!on)return;const k=e.code;if(k=='ArrowRight'||k=='ArrowLeft'){e.preventDefault();move(k=='ArrowRight'?1:-1)}else if(k=='Space'||k=='Enter'||k=='NumpadEnter'){e.preventDefault();if(!e.repeat)close()}},
  u=e=>{if(e.code=='Space'&&document.activeElement==document.body)e.preventDefault()};
- o.onclick=()=>move(1);addEventListener('keydown',f);addEventListener('keyup',u);const p=el('p',''),B=el('button','Показать цвета ещё раз',()=>nat()),nat=()=>{B.disabled=true;p.textContent='Цвета открываются на весь экран. ← → листать, пробел или Enter: выйти.';fetch('/c').then(x=>x.text()).catch(()=>'0').then(x=>{B.disabled=false;p.textContent=x=='external'?'⚠️ Цвета были на внешнем мониторе. Откройте крышку мака и покажите ещё раз.':'';if(x!='builtin'&&x!='external')open()})};b.append(p,B);nat();
+ o.onclick=()=>move(1);addEventListener('keydown',f);addEventListener('keyup',u);
+ rows(b,[['⬅️','Листать цвета','← →'],['⏎','Выйти','пробел или Enter']]);const p=el('p','',null,'lab'),a=el('div','',null,'act'),B=el('button','Показать цвета ещё раз',()=>nat()),
+ nat=()=>{B.disabled=true;B.textContent='Цвета открыты на весь экран';fetch('/c').then(x=>x.text()).catch(()=>'0').then(x=>{B.disabled=false;B.textContent='Показать цвета ещё раз';p.textContent=x=='external'?'Цвета были на внешнем мониторе. Откройте крышку мака и покажите ещё раз.':'';if(x!='builtin'&&x!='external')open()})};
+ a.style.marginTop='10px';a.append(B);b.append(a,p);nat();
  return()=>{clearTimeout(h);removeEventListener('keydown',f);removeEventListener('keyup',u);o.remove()}}],
-['Клавиатура','Нажмите каждую клавишу на самом маке. Нажатая станет зелёной. Верхний ряд, fn и Caps Lock проверьте отдельно: яркость, громкость, лампочка.',(b,ok)=>{
- const K='Escape:esc,Backquote:ё,Digit1:1,Digit2:2,Digit3:3,Digit4:4,Digit5:5,Digit6:6,Digit7:7,Digit8:8,Digit9:9,Digit0:0,Minus:-,Equal:=,Backspace:⌫|Tab:⇥,KeyQ:Q,KeyW:W,KeyE:E,KeyR:R,KeyT:T,KeyY:Y,KeyU:U,KeyI:I,KeyO:O,KeyP:P,BracketLeft:[,BracketRight:],Backslash:\\|KeyA:A,KeyS:S,KeyD:D,KeyF:F,KeyG:G,KeyH:H,KeyJ:J,KeyK:K,KeyL:L,Semicolon:;,Quote:\',Enter:⏎|ShiftLeft:⇧ слева,KeyZ:Z,KeyX:X,KeyC:C,KeyV:V,KeyB:B,KeyN:N,KeyM:M,Comma:запятая,Period:точка,Slash:/,ShiftRight:⇧ справа|ControlLeft:⌃,AltLeft:⌥ слева,MetaLeft:⌘ слева,Space:пробел,MetaRight:⌘ справа,AltRight:⌥ справа,ArrowLeft:←,ArrowUp:↑,ArrowDown:↓,ArrowRight:→',m={};let left=0;
- K.split('|').forEach(l=>{const d=el('div','');l.split(',').forEach(x=>{const j=x.indexOf(':'),k=el('span','');k.textContent=x.slice(j+1);k.className='k';m[x.slice(0,j)]=k;left++;d.append(k)});b.append(d)});
- const c=el('p','');b.append(c);const show=()=>{c.textContent=left?'Осталось клавиш: '+left:'Все клавиши отвечают';ok.disabled=left>0};show();
- const f=e=>{e.preventDefault();const k=m[e.code];if(k&&k.className=='k'){k.className='k y';left--;show()}};addEventListener('keydown',f);return()=>removeEventListener('keydown',f)}],
-['Трекпад и Touch ID','Трекпад должен нажиматься по всей площади, двумя пальцами листать страницу. Touch ID: Системные настройки, «Touch ID и пароль», добавьте палец.',()=>()=>{}],
-['Звук','Отключите наушники и Bluetooth-колонки. Звук должен быть чистым, без хрипа, с нужной стороны.',b=>{let A;const P=(pan,a,z,d)=>{A=A||new(window.AudioContext||window.webkitAudioContext)();A.resume();const o=A.createOscillator(),v=A.createGain(),p=A.createStereoPanner();v.gain.value=.4;p.pan.value=pan;o.frequency.setValueAtTime(a,A.currentTime);o.frequency.exponentialRampToValueAtTime(z,A.currentTime+d);o.connect(v);v.connect(p);p.connect(A.destination);o.start();o.stop(A.currentTime+d)};
- b.append(el('button','Левый',()=>P(-1,440,441,1.5)),el('button','Правый',()=>P(1,440,441,1.5)),el('button','Оба, от низких к высоким',()=>P(0,90,6000,6)));return()=>{if(A)A.close()}}],
-['Камера и микрофон','Нажмите «Включить» и разрешите доступ. Изображение должно быть чётким, полоска должна двигаться от голоса. Запись не ведётся.',b=>{let S,A,go=true;const v=el('video',''),l=el('div',''),p=el('p','');v.muted=true;v.playsInline=true;v.style.cssText='width:420px;border-radius:10px;display:none';l.style.cssText='height:14px;width:0;background:#3c8;margin:10px auto';
- b.append(el('button','Включить',async()=>{try{S=await navigator.mediaDevices.getUserMedia({video:true,audio:true});if(!go){S.getTracks().forEach(x=>x.stop());return}v.srcObject=S;v.style.display='inline';v.play();p.textContent='Камера: '+S.getVideoTracks()[0].label+'. Микрофон: '+S.getAudioTracks()[0].label;A=new(window.AudioContext||window.webkitAudioContext)();const n=A.createAnalyser(),u=new Uint8Array(n.fftSize);A.createMediaStreamSource(S).connect(n);(function d(){if(!go)return;n.getByteTimeDomainData(u);l.style.width=Math.min(420,Math.max(...u.map(x=>Math.abs(x-128)))*8)+'px';requestAnimationFrame(d)})()}catch(e){p.textContent='Браузер не дал доступ. Проверьте в программах Photo Booth и «Диктофон», потом ответьте здесь.'}}),el('br',''),v,l,p);return()=>{go=false;if(S)S.getTracks().forEach(x=>x.stop());if(A)A.close()}}],
-['Порты','Вставьте зарядку по очереди в каждый порт и подождите пару секунд. В каждом должна появиться надпись «Питание есть».',b=>{const p=el('h2','…');b.append(p);const f=()=>fetch('/p').then(x=>x.text()).then(x=>{p.textContent=x=='1'?'🔌 Питание есть':'Питания нет'}).catch(()=>{p.textContent='Не удалось узнать, смотрите на значок батареи'});f();const h=setInterval(f,1500);return()=>clearInterval(h)}],
-['Корпус','Серийник на дне и коробке совпадает с отчётом в Терминале? Нет следов влаги, сорванных винтов, щелей и вздутия, крышка держится ровно?',()=>()=>{}]];
-function N(){stop();document.getElementById('j').style.width=n*100/Q.length+'%';s.innerHTML='';if(n==Q.length){fetch('/m?'+V.join('_')).then(()=>{M.textContent='Готово, вернитесь в Терминал: там итог.'}).catch(()=>{M.textContent='Терминал не ответил. Посмотрите итог там.'});return}
- M.textContent='Осмотр руками, шаг '+(n+1)+' из '+Q.length;const q=Q[n],b=el('div',''),A=v=>()=>{V.push(v);n++;N()},ok=el('button','✅ Всё в порядке',A(0));s.append(el('h1',q[0]),el('p',q[1]),b,el('hr',''),ok,el('button','❌ Есть проблема',A(1)),el('button','Пропустить',A(2)));stop=q[2](b,ok)}N()}
+['⌨️','Клавиши','Клавиатура','Нажмите каждую клавишу на самом маке. Нажатая загорится.',(b,ok)=>{
+ const K=[['Escape:esc:1.5','-:верхний ряд, fn и caps проверьте отдельно:13'],['Backquote:`','Digit1:1','Digit2:2','Digit3:3','Digit4:4','Digit5:5','Digit6:6','Digit7:7','Digit8:8','Digit9:9','Digit0:0','Minus:−','Equal:=','Backspace:⌫:1.5'],
+ ['Tab:⇥:1.5','KeyQ:Q','KeyW:W','KeyE:E','KeyR:R','KeyT:T','KeyY:Y','KeyU:U','KeyI:I','KeyO:O','KeyP:P','BracketLeft:[','BracketRight:]','Backslash:\\'],
+ ['-:caps:1.8','KeyA:A','KeyS:S','KeyD:D','KeyF:F','KeyG:G','KeyH:H','KeyJ:J','KeyK:K','KeyL:L','Semicolon:;','Quote:\'','Enter:⏎:1.8'],
+ ['ShiftLeft:⇧:2.3','KeyZ:Z','KeyX:X','KeyC:C','KeyV:V','KeyB:B','KeyN:N','KeyM:M','Comma:,','Period:.','Slash:/','ShiftRight:⇧:2.3'],
+ ['-:fn','ControlLeft:⌃','AltLeft:⌥','MetaLeft:⌘:1.3','Space:пробел:5.4','MetaRight:⌘:1.3','AltRight:⌥','ArrowLeft:←','^','ArrowRight:→']],m={},kb=el('div','',null,'kb');let left=0;
+ const key=x=>{const a=x.split(':'),k=el('span','',null,a[0]=='-'?'k n':'k');k.textContent=a[1];k.style.flexGrow=a[2]||1;if(a[0]!='-'){m[a[0]]=k;left++}return k};
+ K.forEach(l=>{const d=el('div','');l.forEach(x=>{if(x=='^'){const v=el('span','',null,'v');v.append(key('ArrowUp:↑'),key('ArrowDown:↓'));d.append(v)}else d.append(key(x))});kb.append(d)});b.append(kb);
+ const c=el('div','',null,'bar'),j=el('i','');c.append(j);const all=left,show=()=>{j.style.width=(all-left)*100/all+'%';ok.disabled=left>0;ok.textContent=left?'Осталось клавиш: '+left:'Всё в порядке'};b.append(c);show();
+ const f=e=>{e.preventDefault();const k=m[e.code];if(k&&k.className=='k'){k.className='k y';left--;show()}};addEventListener('keydown',f);return()=>removeEventListener('keydown',f)},1],
+['👆','Трекпад','Трекпад и Touch ID','Проверьте руками и ответьте внизу.',b=>{rows(b,[['👆','Нажимается по всей площади','углы и центр'],['✌️','Листает двумя пальцами','вверх и вниз'],['🔐','Touch ID узнаёт палец','Настройки, «Touch ID и пароль»']]);return()=>{}}],
+['🔊','Звук','Звук','Отключите наушники и колонки. Звук должен быть чистым, без хрипа.',b=>{let A;const P=(pan,a,z,d)=>{A=A||new(window.AudioContext||window.webkitAudioContext)();A.resume();const o=A.createOscillator(),v=A.createGain(),p=A.createStereoPanner();v.gain.value=.4;p.pan.value=pan;o.frequency.setValueAtTime(a,A.currentTime);o.frequency.exponentialRampToValueAtTime(z,A.currentTime+d);o.connect(v);v.connect(p);p.connect(A.destination);o.start();o.stop(A.currentTime+d)},
+ a=el('div','',null,'act');a.append(el('button','Левый',()=>P(-1,440,441,1.5)),el('button','Правый',()=>P(1,440,441,1.5)),el('button','Оба сразу',()=>P(0,90,6000,6)));b.append(a);return()=>{if(A)A.close()}}],
+['📷','Камера','Камера и микрофон','Изображение должно быть чётким, полоска должна двигаться от голоса.',b=>{let S,A,go=true;const v=el('video',''),c=el('div','',null,'bar'),l=el('i',''),p=el('p','Нажмите «Включить» и разрешите доступ. Запись не ведётся.',null,'lab'),a=el('div','',null,'act');p.style.margin='10px 4px 0';c.append(l);l.style.transition='none';v.muted=true;v.playsInline=true;c.hidden=true;
+ a.append(el('button','Включить',async()=>{try{S=await navigator.mediaDevices.getUserMedia({video:true,audio:true});if(!go){S.getTracks().forEach(x=>x.stop());return}a.remove();v.srcObject=S;v.style.display='block';c.hidden=false;v.play();p.textContent=S.getVideoTracks()[0].label+' · '+S.getAudioTracks()[0].label;A=new(window.AudioContext||window.webkitAudioContext)();const n=A.createAnalyser(),u=new Uint8Array(n.fftSize);A.createMediaStreamSource(S).connect(n);(function d(){if(!go)return;n.getByteTimeDomainData(u);l.style.width=Math.min(100,Math.max(...u.map(x=>Math.abs(x-128)))*2)+'%';requestAnimationFrame(d)})()}catch(e){p.textContent='Браузер не дал доступ. Проверьте в программах Photo Booth и «Диктофон», потом ответьте здесь.'}}));b.append(v,c,a,p);return()=>{go=false;if(S)S.getTracks().forEach(x=>x.stop());if(A)A.close()}}],
+['🔌','Порты','Порты','Вставьте зарядку по очереди в каждый порт и подождите пару секунд.',b=>{const d=el('div','<b>…</b><p></p>',null,'pw');b.append(d);const f=()=>fetch('/p').then(x=>x.text()).then(x=>{d.firstChild.textContent=x=='1'?'⚡️ Зарядка идёт':'Зарядки нет';d.lastChild.textContent=x=='1'?'Этот порт работает, пробуйте следующий':'Вставьте кабель'}).catch(()=>{d.firstChild.textContent='Не удалось узнать';d.lastChild.textContent='Смотрите на значок батареи'});f();const h=setInterval(f,1500);return()=>clearInterval(h)}],
+['🔍','Корпус','Корпус и серийник','Осмотрите мак со всех сторон.',b=>{rows(b,[['🔢','Серийник совпадает','дно, коробка, Терминал'],['💧','Нет следов влаги','порты и клавиши'],['🔩','Винты целые','не сорваны'],['📐','Крышка ровная','нет щелей и вздутия']]);return()=>{}}]],
+W=['готово','есть проблема','пропущено'],
+nav=()=>{const d=el('div','',null,'nav');Q.forEach((q,i)=>{const r=V[i],x=el('div','<span>'+q[0]+(i<V.length?'<em>'+'✓!–'[r]+'</em>':'')+'</span>'+q[1],null,(i==n?'on ':'')+(i<V.length?' bz'.charAt(r):''));d.append(x)});return d};
+function N(){stop();stop=()=>{};s.innerHTML='';ft.innerHTML='';bk.style.visibility=n&&n<Q.length?'visible':'hidden';scrollTo(0,0);I('w').className='';
+ if(n==Q.length){ft.hidden=true;const h=el('div','<div class=ava>⏳</div><h1>Отправляю ответы</h1><p>Секунду</p>',null,'hero up'),g=el('div','',null,'tile up');rows(g,Q.map((q,i)=>[q[0],q[2],W[V[i]]]));s.append(h,g);
+  fetch('/m?'+V.join('_')).then(()=>{h.innerHTML='<div class=ava>'+(V.includes(1)?'📝':'✅')+'</div><h1>Осмотр пройден</h1><p>Вернитесь в Терминал: там итог и что делать дальше.</p>'}).catch(()=>{h.innerHTML='<div class=ava>🤔</div><h1>Терминал не ответил</h1><p>Посмотрите итог в Терминале или запустите проверку ещё раз.</p>'});return}
+ const q=Q[n],b=el('div','',null,'tile'),d=el('div','',null,'up'),A=v=>()=>{V.push(v);n++;N()},ok=el('button','Всё в порядке',A(0),'p');if(q[5])I('w').className='wide';
+ d.append(el('div',(q[5]?'':'<div class=ava>'+q[0]+'</div>')+'<h1>'+q[2]+'</h1><p>'+q[3]+'</p>',null,'hero'),b);s.append(nav(),d);
+ ft.hidden=false;ft.append(ok,el('button','Есть проблема',A(1)),el('button','Пропустить',A(2)));stop=q[4](b,ok)}
+bk.onclick=()=>{if(n&&n<Q.length){n--;V.length=n;N()}};N()}
 </script>
 HTML
 # цвета для проверки экрана: своё окно поверх всего, без браузера
@@ -259,6 +302,25 @@ if [ -s "$T/m" ]; then set -- $(tr _ ' ' < "$T/m")
   a "$7" "Корпус и серийник" "в порядке" 2 "следы вскрытия, влаги или чужой серийник"
 else MAN=1; r 3 "Осмотр" "не пройден: экран, клавиши, Touch ID, звук, камера, порты, корпус"; fi
 
+h "🏢" "Спросить у Apple" "$PI"
+note "Не записан ли мак за компанией? Ответ знают только серверы Apple."
+note "Нужны Wi-Fi и пароль от этого мака. Его спросит сама macOS, скрипт пароль не видит."
+x=""; if { : </dev/tty; } 2>/dev/null; then
+  perl -MPOSIX -e 'tcflush(0,TCIFLUSH)' </dev/tty 2>/dev/null
+  printf '%s' "  ${D}├─${N} ${B}Проверить?${N} Введите д и Enter. Пропустить: просто Enter. "; read -t 300 x </dev/tty 2>/dev/null || echo
+fi
+case "$x" in д*|Д*|y*|Y*|l*|L*)
+  sudo -n true 2>/dev/null && k=1 || k=0
+  EN=$(sudo -p "  Пароль от мака (символы не видны), потом Enter: " profiles show -type enrollment 2>&1 </dev/null); [ $k = 0 ] && sudo -k 2>/dev/null
+  case "$EN" in
+    *"not DEP enabled"*) DEP=0; r 0 "Запись за компанией" "не записан, Apple подтвердила";;
+    *OrganizationName*|*ConfigurationURL*) DEP=2; ON=$(echo "$EN" | sed -n 's/.*OrganizationName = "\{0,1\}\([^";]*\).*/\1/p' | head -1); case "$ON" in *\\U*) ON="";; esac
+      r 2 "Запись за компанией" "мак записан за организацией${ON:+ $ON}, она может его заблокировать, не покупать";;
+    *"too soon"*|*"ry again later"*) r 3 "Запись за компанией" "Apple не ответила: проверьте Wi-Fi и повторите через несколько минут";;
+    *) r 3 "Запись за компанией" "не удалось узнать: проверьте пароль и Wi-Fi, нужен администратор мака";;
+  esac;;
+*) r 3 "Запись за компанией" "не проверено, сделайте до оплаты";; esac
+
 h "📅" "Хватит ли на 4-5 лет" "$YE"
 HC="$YE"; case "$CH" in *Intel*) q 2 "Процессор" "Intel, новых macOS для него не будет";; "Apple M1"*) q 1 "Процессор" "$CH, обновления macOS закончатся раньше, чем у более новых";; Apple*) q 0 "Процессор" "$CH, запас есть";; *) q 4 "Процессор" "не удалось узнать";; esac
 [ $GB -lt 16 ] && q 1 "Память" "$GB ГБ, на такой срок мало, добавить нельзя" || q 0 "Память" "$GB ГБ"
@@ -272,31 +334,14 @@ elif [ "$PU" -lt 1 ]; then q 0 "Ресурс диска" "почти не изр
 else DL=$(((100-PU)*AGE/PU/8766)); if [ $DL -lt 5 ]; then q 2 "Ресурс диска" "при таком темпе примерно на $DL г"; elif [ $DL -lt 10 ]; then q 1 "Ресурс диска" "при таком темпе примерно на $DL лет"; else q 0 "Ресурс диска" "при таком темпе больше 10 лет"; fi; fi
 
 bot; HC=""
-if [ $BAD = 1 ]; then VC=$RE; VT="❌ НЕ БРАТЬ"; VW="  ██████  ██████████    ████    ████████
-██            ██      ██    ██  ██    ██
-██            ██      ██    ██  ██    ██
-██            ██      ██    ██  ██    ██
-  ██████      ██        ████    ██    ██"
-elif [ $UNK = 1 ]; then VC=$CN; VT="➖ ПРОВЕРЕНО НЕ ВСЁ, ПОВТОРИТЕ"; VW="██████    ██████    ██████
-      ██        ██        ██
-  ████      ████      ████
-
-  ██        ██        ██"
-elif [ $WRN = 1 ]; then VC=$YE; VT="⚠️  МОЖНО, НО УТОЧНИТЕ И ТОРГУЙТЕСЬ"; VW="██████████    ████    ██████    ████████
-    ██      ██    ██  ██    ██  ██
-    ██      ██    ██  ██████    ██
-    ██      ██    ██  ██        ██
-    ██        ████    ██        ██"
-else VC=$GR; VW="████████    ████      ██████    ████████  ██    ██
-██        ██    ██    ██  ██    ██        ██    ██
-██        ██    ██    ██  ██    ██████    ████████
-██        ██    ██  ██████████  ██        ██    ██
-██          ████    ██      ██  ████████  ██    ██"
-  if [ $MAN = 1 ]; then VT="✅ ТЕСТЫ ПРОЙДЕНЫ, остался осмотр руками"; elif [ $USED = 1 ]; then VT="✅ ЖЕЛЕЗО ИСПРАВНО, обычный износ для б/у"; else VT="✅ ЖЕЛЕЗО ИСПРАВНО, ПОЧТИ КАК НОВЫЙ"; fi; fi
+if [ $BAD = 1 ]; then VC=$RE; VT="❌ НЕ БРАТЬ"; VS="Есть серьёзная проблема. Лучше поискать другой мак."
+elif [ $UNK = 1 ]; then VC=$CN; VT="➖ ПРОВЕРЕНО НЕ ВСЁ, ПОВТОРИТЕ"; VS="Часть данных не прочиталась, решать пока рано."
+elif [ $WRN = 1 ]; then VC=$YE; VT="⚠️  МОЖНО, НО УТОЧНИТЕ И ТОРГУЙТЕСЬ"; VS="Серьёзных проблем нет, но есть замечания. Спросите о них продавца и просите скидку."
+else VC=$GR; VS="Тесты не нашли проблем."
+   if [ $MAN = 1 ]; then VT="✅ ТЕСТЫ ПРОЙДЕНЫ, остался осмотр руками"; elif [ $USED = 1 ]; then VT="✅ ЖЕЛЕЗО ИСПРАВНО, обычный износ для б/у"; else VT="✅ ЖЕЛЕЗО ИСПРАВНО, ПОЧТИ КАК НОВЫЙ"; fi; fi
 echo; echo "  $VC$(rep ━ 76)$N"
-big "$VW" "$VC"
-echo "     ${B}$VT${N}"; echo
-echo "     $DT"; echo "     ✅ $n0   ⚠️  $n1   ❌ $n2   👉 $n3   ➖ $n4"
+echo "  ${B}$VT${N}"; printf '  '; tw 74 "  " "$VS"; echo
+echo "  $DT"; echo "  ✅ $n0   ⚠️  $n1   ❌ $n2   👉 $n3   ➖ $n4"
 echo "  $VC$(rep ━ 76)$N"
 [ -n "$WHY" ] && { echo; echo "  ${B}Почему так:${N}"; why "$(echo "$WHY" | grep "^❌"; echo "$WHY" | grep -v "^❌")"; }
 if [ $BAD = 0 ]; then echo
@@ -308,7 +353,10 @@ if [ $BAD = 0 ]; then echo
   [ $IC = 1 ] && st "Продавец при вас выходит из iCloud"
   st "Продавец стирает мак: Системные настройки, Основные, Перенос или сброс"
   st "Включите мак с Wi-Fi. Он не должен просить чужой Apple ID или показывать удалённое управление"
-  st "Вставьте в Терминал: ${B}sudo profiles show -type enrollment${N}"; echo "        Нужен ответ: ${GR}Client is not DEP enabled${N}"
+  if [ $DEP = 1 ]; then st "Узнайте у Apple, не записан ли мак за компанией. Вставьте в Терминал:"; echo "        ${B}sudo profiles show -type enrollment${N}"
+  printf '        '; tw 68 "        " "Он попросит пароль от этого мака, при вводе символы не видны."
+  echo "        ✅ Client is not DEP enabled: не записан, всё хорошо"
+  echo "        ❌ Название организации: не берите, мак могут заблокировать"; fi
   echo; echo "  ${GR}Всё сошлось и цена устраивает? Тогда можно платить.${N}"; fi
 echo
 echo "  ${D}📊 Баллы: ядро ${C1:-?}, процессор ${CM:-?}, графика ${G1:-?}${N}"; echo
