@@ -159,7 +159,7 @@ else r 0 "Оперативная память" "три прохода, ошиб�
 
 w "Графика: 45 секунд, смотрите в браузер, не сворачивайте" 48
 : > "$T/g"; cat > "$T/p" <<'HTML'
-<!doctype html><meta charset=utf-8><title>Проверка MacBook</title><style>*{box-sizing:border-box}button{font:600 17px ui-monospace,Menlo,monospace;padding:12px 18px;margin:6px;border:1px solid #3a4a3f;border-radius:10px;background:#17201a;color:#d8f5df;cursor:pointer}button:hover{border-color:#6fdc8c}button:disabled{opacity:.35;cursor:default}#s{max-width:900px;margin:24px auto;line-height:1.5;font-size:18px}#s:not(:empty){border:1px solid #3a4a3f;border-radius:16px;padding:20px 28px;background:#121713}h1{color:#6fdc8c;font-size:30px;margin:6px 0}hr{border:0;border-top:1px solid #2a352d;margin:20px 0}#g{height:6px;max-width:900px;margin:16px auto;border-radius:3px;background:#223}#g i{display:block;height:6px;border-radius:3px;background:#6fdc8c;width:0;transition:width .3s}.k{display:inline-block;min-width:36px;padding:8px 6px;margin:3px;border-radius:7px;border:1px solid #5a3550;background:#2a1a26;color:#f5a9d6;font-size:14px}.y{background:#1d4a2b;border-color:#6fdc8c;color:#fff}#o{position:fixed;inset:0;display:none}</style><body style="margin:0;padding:12px;background:#0b0e0c;color:#e6efe8;font:20px ui-monospace,Menlo,monospace;text-align:center"><p id=m>Тест графики, 45 секунд. Не должно быть полос и квадратов.</p><div id=g><i id=j></i></div><div id=s></div><canvas id=c width=1280 height=800 style="width:80vw"></canvas><script>
+<!doctype html><meta charset=utf-8><title>Проверка MacBook</title><style>*{box-sizing:border-box}button{font:600 17px ui-monospace,Menlo,monospace;padding:12px 18px;margin:6px;border:1px solid #3a4a3f;border-radius:10px;background:#17201a;color:#d8f5df;cursor:pointer}button:hover{border-color:#6fdc8c}button:disabled{opacity:.35;cursor:default}#s{max-width:900px;margin:24px auto;line-height:1.5;font-size:18px}#s:not(:empty){border:1px solid #3a4a3f;border-radius:16px;padding:20px 28px;background:#121713}h1{color:#6fdc8c;font-size:30px;margin:6px 0}hr{border:0;border-top:1px solid #2a352d;margin:20px 0}#g{height:6px;max-width:900px;margin:16px auto;border-radius:3px;background:#223}#g i{display:block;height:6px;border-radius:3px;background:#6fdc8c;width:0;transition:width .3s}.k{display:inline-block;min-width:36px;padding:8px 6px;margin:3px;border-radius:7px;border:1px solid #5a3550;background:#2a1a26;color:#f5a9d6;font-size:14px}.y{background:#1d4a2b;border-color:#6fdc8c;color:#fff}#o{position:fixed;inset:0;display:none;cursor:none;z-index:9}#o span{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);padding:12px 20px;border-radius:12px;background:#000c;color:#fff;white-space:nowrap;transition:opacity .6s}</style><body style="margin:0;padding:12px;background:#0b0e0c;color:#e6efe8;font:20px ui-monospace,Menlo,monospace;text-align:center"><p id=m>Тест графики, 45 секунд. Не должно быть полос и квадратов.</p><div id=g><i id=j></i></div><div id=s></div><canvas id=c width=1280 height=800 style="width:80vw"></canvas><script>
 const M=document.getElementById('m'),X=document.getElementById('c'),g=X.getContext('webgl',{preserveDrawingBuffer:true}),out=q=>fetch('/r?'+q).catch(()=>{});
 if(!g){out('0');Z()}else{const S=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);g.attachShader(p,o)},p=g.createProgram();
 S(g.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}');
@@ -174,9 +174,17 @@ if(s<45)setTimeout(f,0);else{const j=Math.max(1,w.length>>2);out(e+'_'+A(w.slice
 Z()}})()}
 function Z(){X.style.display='none';let n=0,stop=()=>{};const V=[],s=document.getElementById('s'),
 el=(t,x,f)=>{const e=document.createElement(t);e.innerHTML=x;if(f)e.onclick=f;return e},
-Q=[['Экран','Окно должно быть на экране самого мака, не на внешнем мониторе. Нажмите кнопку и кликайте: пять цветов подряд. Ищите пятна, полосы, точки и тёмные углы.',b=>{
- const o=el('div','');o.id='o';document.body.append(o);let i=0;const C=['#fff','#f00','#0f0','#00f','#000'],go=()=>{if(i<5){o.style.display='block';o.style.background=C[i++]}else{o.style.display='none';i=0;if(document.fullscreenElement)document.exitFullscreen()}};
- o.onclick=go;b.append(el('button','Показать цвета',()=>{if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});go()}));return()=>o.remove()}],
+Q=[['Экран','Были пятна, полосы, точки или тёмные углы? Проверяйте на экране самого мака, не на внешнем мониторе.',b=>{
+ const o=el('div',''),t=el('span','← → листать цвета. Пробел или Enter: выйти'),C=['#fff','#f00','#0f0','#00f','#808080','#000'],R=document.documentElement;let i=0,on=false,h;o.id='o';o.append(t);document.body.append(o);
+ const full=()=>{if(R.requestFullscreen&&!document.fullscreenElement){const q=R.requestFullscreen();if(q)q.catch(()=>{})}},
+ show=()=>{o.style.background=C[i];o.style.display='block'},
+ open=()=>{i=0;on=true;if(document.activeElement)document.activeElement.blur();t.style.opacity=1;clearTimeout(h);h=setTimeout(()=>{t.style.opacity=0},5000);show();full()},
+ move=d=>{i=(i+d+C.length)%C.length;show();full()},
+ close=()=>{on=false;o.style.display='none';if(document.fullscreenElement)document.exitFullscreen()},
+ f=e=>{if(!on)return;const k=e.code;if(k=='ArrowRight'||k=='ArrowLeft'){e.preventDefault();move(k=='ArrowRight'?1:-1)}else if(k=='Space'||k=='Enter'||k=='NumpadEnter'){e.preventDefault();if(!e.repeat)close()}},
+ u=e=>{if(e.code=='Space'&&document.activeElement==document.body)e.preventDefault()};
+ o.onclick=()=>move(1);addEventListener('keydown',f);addEventListener('keyup',u);const p=el('p',''),B=el('button','Показать цвета ещё раз',()=>nat()),nat=()=>{B.disabled=true;p.textContent='Цвета открываются на весь экран. ← → листать, пробел или Enter: выйти.';fetch('/c').then(x=>x.text()).catch(()=>'0').then(x=>{B.disabled=false;p.textContent=x=='external'?'⚠️ Цвета были на внешнем мониторе. Откройте крышку мака и покажите ещё раз.':'';if(x!='builtin'&&x!='external')open()})};b.append(p,B);nat();
+ return()=>{clearTimeout(h);removeEventListener('keydown',f);removeEventListener('keyup',u);o.remove()}}],
 ['Клавиатура','Нажмите каждую клавишу на самом маке. Нажатая станет зелёной. Верхний ряд, fn и Caps Lock проверьте отдельно: яркость, громкость, лампочка.',(b,ok)=>{
  const K='Escape:esc,Backquote:ё,Digit1:1,Digit2:2,Digit3:3,Digit4:4,Digit5:5,Digit6:6,Digit7:7,Digit8:8,Digit9:9,Digit0:0,Minus:-,Equal:=,Backspace:⌫|Tab:⇥,KeyQ:Q,KeyW:W,KeyE:E,KeyR:R,KeyT:T,KeyY:Y,KeyU:U,KeyI:I,KeyO:O,KeyP:P,BracketLeft:[,BracketRight:],Backslash:\\|KeyA:A,KeyS:S,KeyD:D,KeyF:F,KeyG:G,KeyH:H,KeyJ:J,KeyK:K,KeyL:L,Semicolon:;,Quote:\',Enter:⏎|ShiftLeft:⇧ слева,KeyZ:Z,KeyX:X,KeyC:C,KeyV:V,KeyB:B,KeyN:N,KeyM:M,Comma:запятая,Period:точка,Slash:/,ShiftRight:⇧ справа|ControlLeft:⌃,AltLeft:⌥ слева,MetaLeft:⌘ слева,Space:пробел,MetaRight:⌘ справа,AltRight:⌥ справа,ArrowLeft:←,ArrowUp:↑,ArrowDown:↓,ArrowRight:→',m={};let left=0;
  K.split('|').forEach(l=>{const d=el('div','');l.split(',').forEach(x=>{const j=x.indexOf(':'),k=el('span','');k.textContent=x.slice(j+1);k.className='k';m[x.slice(0,j)]=k;left++;d.append(k)});b.append(d)});
@@ -193,9 +201,28 @@ function N(){stop();document.getElementById('j').style.width=n*100/Q.length+'%';
  M.textContent='Осмотр руками, шаг '+(n+1)+' из '+Q.length;const q=Q[n],b=el('div',''),A=v=>()=>{V.push(v);n++;N()},ok=el('button','✅ Всё в порядке',A(0));s.append(el('h1',q[0]),el('p',q[1]),b,el('hr',''),ok,el('button','❌ Есть проблема',A(1)),el('button','Пропустить',A(2)));stop=q[2](b,ok)}N()}
 </script>
 HTML
-perl -MIO::Socket::INET -e '($p,$f,$m)=@ARGV;open F,$p;local $/;$h=<F>;$/="\n";$s=IO::Socket::INET->new(Listen=>9,LocalAddr=>"127.0.0.1") or exit;system "open","http://127.0.0.1:".$s->sockport."/";alarm 1100;$SIG{CHLD}="IGNORE";$SIG{TERM}=$SIG{ALRM}=sub{exit 0};
+# цвета для проверки экрана: своё окно поверх всего, без браузера
+cat > "$T/c.js" <<'JXA'
+ObjC.import('AppKit');ObjC.import('CoreGraphics');ObjC.bindFunction('CGDisplayIsBuiltin',['int',['unsigned int']]);
+function run(){const app=$.NSApplication.sharedApplication,ws=$.NSWorkspace.sharedWorkspace,was=ws.frontmostApplication;app.setActivationPolicy(1);app.finishLaunching;
+let S=$.NSScreen.mainScreen,built=false;const L=$.NSScreen.screens;for(let i=0;i<L.count;i++){const x=L.objectAtIndex(i),id=x.deviceDescription.objectForKey('NSScreenNumber').unsignedIntValue;if($.CGDisplayIsBuiltin(id)){S=x;built=true}}
+ObjC.registerSubclass({name:'MCWindow',superclass:'NSWindow',methods:{canBecomeKeyWindow:{types:['bool',[]],implementation:()=>true}}});
+const F=S.frame,w=$.MCWindow.alloc.initWithContentRectStyleMaskBackingDefer(F,0,2,false),C=[[1,1,1],[1,0,0],[0,1,0],[0,0,1],[.5,.5,.5],[0,0,0]];let i=0;
+const show=()=>{w.backgroundColor=$.NSColor.colorWithSRGBRedGreenBlueAlpha(C[i][0],C[i][1],C[i][2],1);w.display};
+w.level=1000;const t=$.NSTextField.labelWithString('  ← → листать цвета.  Пробел или Enter: выйти  ');t.font=$.NSFont.systemFontOfSize(20);t.textColor=$.NSColor.whiteColor;t.backgroundColor=$.NSColor.blackColor;t.drawsBackground=true;t.sizeToFit;
+t.setFrameOrigin($.NSMakePoint((F.size.width-t.frame.size.width)/2,F.size.height*.08));w.contentView.addSubview(t);
+show();w.makeKeyAndOrderFront(null);app.activateIgnoringOtherApps(true);$.NSCursor.hide;
+const T0=Date.now();let on=true,seen=false;
+while(on&&Date.now()-T0<6e5){if(Date.now()-T0>5000)t.hidden=true;
+if(app.isActive)seen=true;else if(!seen){if(Date.now()-T0>2000)break;app.activateIgnoringOtherApps(true);w.makeKeyAndOrderFront(null)}
+const e=app.nextEventMatchingMaskUntilDateInModeDequeue(4294967295,$.NSDate.dateWithTimeIntervalSinceNow(.2),$.NSDefaultRunLoopMode,true);if(e.isNil())continue;
+if(e.type==10){const k=e.keyCode;if(k==124)i=(i+1)%6;else if(k==123)i=(i+5)%6;else if((k==49||k==36||k==76)&&!e.isARepeat)on=false;show()}
+else if(e.type==1){app.activateIgnoringOtherApps(true);w.makeKeyAndOrderFront(null);i=(i+1)%6;show()}else app.sendEvent(e)}
+$.NSCursor.unhide;w.orderOut(null);if(!was.isNil())was.activateWithOptions(2);return seen?(built?'builtin':'external'):'nofocus'}
+JXA
+perl -MIO::Socket::INET -e '($p,$f,$m,$j)=@ARGV;open F,$p;local $/;$h=<F>;$/="\n";$s=IO::Socket::INET->new(Listen=>9,LocalAddr=>"127.0.0.1") or exit;system "open","http://127.0.0.1:".$s->sockport."/";alarm 1100;$SIG{CHLD}="IGNORE";$SIG{TERM}=$SIG{ALRM}=sub{exit 0};
 while(1){$c=$s->accept or next;if(!fork){$SIG{ALRM}="DEFAULT";alarm 5;$q=<$c>;while(<$c>){last if /^\r?\n$/}$y="HTTP/1.0 200 OK\r\nCache-Control: no-store\r\nContent-Type: text/";
-if($q=~m{ /([rm])\?([\d_]+) }){open O,">",$1 eq "r"?$f:$m;print O $2;close O;print $c "${y}plain\r\n\r\n"}elsif($q=~m{ /p }){print $c "${y}plain\r\n\r\n",(`pmset -g batt`=~/AC Power/?1:0)}else{print $c "${y}html\r\n\r\n$h"}close $c;exit}close $c}' "$T/p" "$T/g" "$T/m" >/dev/null 2>&1 &
+if($q=~m{ /([rm])\?([\d_]+) }){open O,">",$1 eq "r"?$f:$m;print O $2;close O;print $c "${y}plain\r\n\r\n"}elsif($q=~m{ /c }){alarm 0;$SIG{CHLD}="DEFAULT";$x=`osascript -l JavaScript $j 2>/dev/null`;print $c "${y}plain\r\n\r\n",$x=~/(builtin|external)/?$1:0}elsif($q=~m{ /p }){print $c "${y}plain\r\n\r\n",(`pmset -g batt`=~/AC Power/?1:0)}else{print $c "${y}html\r\n\r\n$h"}close $c;exit}close $c}' "$T/p" "$T/g" "$T/m" "$T/c.js" >/dev/null 2>&1 &
 SP=$!; k=0; while [ ! -s "$T/g" ] && [ $k -lt 100 ] && kill -0 $SP 2>/dev/null; do sleep 1; k=$((k+1)); done; P1=$(bat)
 set -- $(tr _ ' ' < "$T/g" 2>/dev/null); c; G1=$2
 if [ -z "$3" ]; then r 4 "Графика" "тест не завершился, повторите и не сворачивайте браузер"
@@ -217,10 +244,10 @@ else r 3 "Под нагрузкой" "мак был на зарядке, отк�
 
 h "👀" "Осмотр руками" "$CN"
 if [ -s "$T/g" ]; then
-  note "${B}Вернитесь в браузер и пройдите 7 шагов.${N} Пропустить: Enter здесь"
+  note "${B}Вернитесь в браузер и пройдите 7 шагов.${N} Пропустить: введите здесь q и Enter"
   TT=0; if { : </dev/tty; } 2>/dev/null; then TT=1; perl -MPOSIX -e 'tcflush(0,TCIFLUSH)' </dev/tty 2>/dev/null; fi
   k=0; while [ ! -s "$T/m" ] && [ $k -lt 900 ] && kill -0 $SP 2>/dev/null; do
-    if [ $TT = 1 ]; then read -t 1 x </dev/tty 2>/dev/null && break; else sleep 1; fi; k=$((k+1)); done
+    if [ $TT = 1 ]; then x=""; read -t 1 x </dev/tty 2>/dev/null; case "$x" in q|Q|й|Й) break;; esac; else sleep 1; fi; k=$((k+1)); done
 fi
 if [ -s "$T/m" ]; then set -- $(tr _ ' ' < "$T/m")
   a "$1" "Экран" "чистый" 2 "есть дефект, ремонт очень дорогой"
