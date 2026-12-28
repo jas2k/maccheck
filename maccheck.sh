@@ -31,7 +31,7 @@ note(){ echo "  ${D}├─${N} $1"; }
 big(){ local x; echo; while IFS= read -r x; do echo "     $2$x$N"; done <<< "$1"; echo; }
 v(){ echo "$HW" | awk -F': *' -v k="$1" 'index($0,k){print $2;exit}'; }
 # w: что идёт сейчас и сколько секунд примерно займёт
-w(){ if [ -t 1 ]; then ( k=0; while :; do p=$((k*100/$2)); [ $p -gt 95 ] && p=95; printf '\r\033[K  ⏳ %s%s%s %s' "$GR" "$(br $p)" "$N" "$1"; sleep 1; k=$((k+1)); done ) & TK=$!; else echo "  ⏳ $1"; fi; }
+w(){ if [ -t 1 ]; then ( k=0; while :; do p=$((k*100/$2)); [ $p -gt 95 ] && p=95; printf '\r\033[K\033[?7l  ⏳ %s%s%s %s\033[?7h' "$GR" "$(br $p)" "$N" "$1"; sleep 1; k=$((k+1)); done ) & TK=$!; else echo "  ⏳ $1"; fi; }
 c(){ if [ -n "$TK" ]; then kill $TK 2>/dev/null; wait $TK 2>/dev/null; TK=""; printf '\r\033[K'; fi; }
 bat(){ pmset -g batt | grep -Eo '[0-9]+%' | head -1 | tr -d %; }
 clear 2>/dev/null
