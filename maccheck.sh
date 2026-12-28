@@ -68,7 +68,7 @@ echo; echo "  ${D}5 минут идут тесты, ничего не трога
 h "🔒" "Безопасность" "$GR"
 PR=$(profiles status -type enrollment 2>/dev/null)
 if echo "$PR" | grep -q ': *Yes'; then r 2 "Организация" "мак под управлением компании, не покупать"
-elif echo "$PR" | grep -q ': *No'; then r 0 "Организация" "мак никем не управляется"
+elif echo "$PR" | grep -q ': *No'; then r 0 "Организация" "сейчас маком никто не управляет"
 else r 4 "Организация" "не удалось узнать"; fi
 if grep -v '^ *#' /etc/hosts | grep -qiE 'deviceenrollment|mdmenrollment|iprofiles|albert\.apple'; then r 2 "Обход блокировки" "серверы Apple заблокированы вручную, так прячут MDM"
 elif ! CC=$(ls -a /var/db/ConfigurationProfiles/Settings 2>/dev/null); then r 4 "Обход блокировки" "не удалось узнать"
@@ -303,13 +303,14 @@ if [ -s "$T/m" ]; then set -- $(tr _ ' ' < "$T/m")
 else MAN=1; r 3 "Осмотр" "не пройден: экран, клавиши, Touch ID, звук, камера, порты, корпус"; fi
 
 h "🏢" "Спросить у Apple" "$PI"
-note "Не записан ли мак за компанией? Ответ знают только серверы Apple."
-note "Нужны Wi-Fi и пароль от этого мака. Его спросит сама macOS, скрипт пароль не видит."
-x=""; if { : </dev/tty; } 2>/dev/null; then
+note "Последний вопрос: записан ли мак за компанией. Это знает только Apple."
+note "Нужны Wi-Fi и пароль от этого мака. Скрипт пароль не видит."
+x="н"; if { : </dev/tty; } 2>/dev/null; then
   perl -MPOSIX -e 'tcflush(0,TCIFLUSH)' </dev/tty 2>/dev/null
-  printf '%s' "  ${D}├─${N} ${B}Проверить?${N} Введите д и Enter. Пропустить: просто Enter. "; read -t 300 x </dev/tty 2>/dev/null || echo
+  printf '%s' "  ${D}├─${N} ${B}Нажмите Enter, чтобы проверить.${N} Пропустить: н и Enter. "; if read -t 300 y </dev/tty 2>/dev/null; then x="$y"; else echo; fi
 fi
-case "$x" in д*|Д*|y*|Y*|l*|L*)
+case "$x" in н*|Н*|n*|N*) r 3 "Запись за компанией" "вы пропустили вопрос, ответа пока нет";;
+*)
   sudo -n true 2>/dev/null && k=1 || k=0
   EN=$(sudo -p "  Пароль от мака (символы не видны), потом Enter: " profiles show -type enrollment 2>&1 </dev/null); [ $k = 0 ] && sudo -k 2>/dev/null
   case "$EN" in
@@ -319,7 +320,7 @@ case "$x" in д*|Д*|y*|Y*|l*|L*)
     *"too soon"*|*"ry again later"*) r 3 "Запись за компанией" "Apple не ответила: проверьте Wi-Fi и повторите через несколько минут";;
     *) r 3 "Запись за компанией" "не удалось узнать: проверьте пароль и Wi-Fi, нужен администратор мака";;
   esac;;
-*) r 3 "Запись за компанией" "не проверено, сделайте до оплаты";; esac
+esac
 
 h "📅" "Хватит ли на 4-5 лет" "$YE"
 HC="$YE"; case "$CH" in *Intel*) q 2 "Процессор" "Intel, новых macOS для него не будет";; "Apple M1"*) q 1 "Процессор" "$CH, обновления macOS закончатся раньше, чем у более новых";; Apple*) q 0 "Процессор" "$CH, запас есть";; *) q 4 "Процессор" "не удалось узнать";; esac
